@@ -1,0 +1,357 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{inconsolata}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{mathtools}
+\usepackage{color,soul}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\newlength\myindent
+\setlength\myindent{2em}
+\newcommand\bindent{%
+  \begingroup
+  \setlength{\itemindent}{\myindent}
+  \addtolength{\algorithmicindent}{\myindent}
+}
+\newcommand\eindent{\endgroup}
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}%
+\DeclarePairedDelimiter\norm{\lVert}{\rVert}%
+\begin{document}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true,
+  frame=single,
+  breaklines=true
+}
+
+
+
+\title{assignment 1}
+
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge \textbf{Assignment 1}}\par
+  \vspace{2cm}
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Name:}   & Ali Mousa Baqer Al-Muslim \\
+    \textbf{Program:}& Computer science – algorithms, languages and logic, MSc  \\
+    \textbf{Email:}  & \href{mailto:you@example.com}{\texttt{almuslim@chalmers.se}}
+  \end{tabular}
+  \vfill
+  {\large \today}
+\end{titlepage}
+
+
+\section*{Problem 1}
+\subsection*{1.1}
+To show NP completeness for any given problem, we need to do the following:
+\begin{enumerate}
+    \item Show NP-Hardness, that is, by polynomially reducing a known NP complete problem into the extended load balancing problem. I will choose the normal load balancing problem as the known NP complete problem. That is $Load \textbf{ } Balancing \leq_p Extended \textbf{ } Load \textbf{ } balancing$. 
+    \item The reduction should be done in polynomial time
+    \item Solution verification should be done in polynomial time
+\end{enumerate}
+We start by showing that it is in NP. that is there exists a verifier that verifies that there exists some assignment that makes sure the makespan is $\leq$ $T$ where $T$ is an upper bound for the makespan. This turns the problem from an optimization one, to a decision one to fit the verifier algorithm
+
+Given $m$ machines with some assignment of jobs $j_1, j_2,...,j_n$, where for any arbitrary job $j_s$ it could be splittable. That is $j_s$ is splittable into $k$ arbitrary fragments $j_s= \sum_{i=1}^{k}${ $jp_i$} where $jp_i$ is a fragment of $j_s$.
+
+Therefore, it is trivial to check if there exists an assignment such that the maximum makespan is less than $T$ in the extended load balancing problem. Simply loop through all machines and check if the total load accounting for the unsplittable jobs in each machine is less than T, that is record the load on each machine $L_i$ and reject if any $L_i>T$. Then record the residual capacity of each machine  $r_i = T-L_i$. I.e how much more capacity before it exceeds the maximum makespan $T$. Let the sum of the residual capacities of all machines be denoted as $R=\sum_i r_i$. Then the verifier answers yes iff the sum of the splittable jobs $\leq$ $R$. for each machine. This is easily done in polynomial time.
+
+\paragraph{NP-hardness}
+
+
+given an instance of the of the load balancing problem call such an instance $A$, where $J=\{j_1,...,j_n\}$ is the set of unsplittable jobs, $m$ is the number of machines and a maximum makespan $T$. We can reduce such an instance of the problem to the extended load balancing problem by simply setting the splittable jobs set to be the empty set, so $S=\emptyset$ and set the set of unsplittable jobs to be $J$, and keep the machines and the maximum make span the same. Clearly this reduction can be done in polynomial time.
+
+so our reduction is as follows:
+\[f(A)=(m,U=J,S=\emptyset,T).\]
+where $U$ is the unsplittable set of jobs and $S$ is the set of splittable jobs. $T$ and $m$ remain the same
+\begin{enumerate}
+    \item $\xrightarrow{}$ If the original instance of the problem is a YES instance, then there exists an assignment of jobs with makespan $\leq T$ where this exact assignment is also the assignment for the extended load balancing problem
+    \item $\xleftarrow{}$ if $f(A)$ is a yes instance then there will exist an assignment of only unsplittable jobs with makespan $\leq$  that satisfies the original problem instance $A$
+
+\end{enumerate}
+
+
+Therefore, we showed that the problem is NP complete.
+\newpage
+\subsection*{1.2}
+
+Given a problem instance where $U$ is the set of unsplittable jobs, $S$ is the set of splittable jobs and we are also given $m$ machines to assign some load for.
+
+The idea is to start with the same greedy strategy by sorting $U$ in decreasing order, then assigning the current unsplittable job to the machine with the least load. Afterwards, we split the splittable jobs evenly and distribute them among the machines.
+
+\textbf{Variables}
+\begin{enumerate}
+    \item $T_U$ is the maximum load a machine gets after the unsplittable jobs have been assigned
+    \item $L_i$ is the current load on machine $m_i$
+    \item $S^\prime$ is the total processing time of splittable jobs
+\end{enumerate}
+
+\begin{algorithm}[H]
+\caption{Extended load balancing(S, U, m)}
+\begin{algorithmic}[1]
+\State sort $U$ in descending order
+\For{each unsplitable job $j_u \in U$}
+    \State let $L_i$ be the machine with the current least load
+    \State assign $j_u$ to machine $m_i$ and increase its load so $L_i+=j_u$ 
+\EndFor
+\State Let $T_U$ = maximum $L_i$ so far
+\State Let $S^\prime= \sum_{j_s \in S} j_s$
+    \While{$S^\prime >  0$}
+        \State  let $L_i$ be the machine with the current least load
+        \If{$L_i = T_U$}
+            \State then we ran out space and we need to divide the remaining load equally
+            \State increase the load of each machine by the remaining  $S^\prime/m$
+            \State break
+        \ElsIf{$T_U - L_i \geq S^\prime$}
+            \State $L_i = L_i + S^\prime$
+            \State break because we have assigned all splittable jobs
+        \Else{}
+            \State $S^\prime -= T_U - L_i$
+            \State $L_i=T_U$ 
+        \EndIf
+    \EndWhile
+\State return makespan $M = \max_{i} L_i$ after the assignment of splitable jobs
+\end{algorithmic}
+\end{algorithm}
+Let $R = \sum_{i=1}^m (T_U - L_i)$ be the total processing time until each machine load reaches $T_U$ after unsplittable jobs were assigned, so in short, the algorithm accounts for 2 cases. The first case is when $R \geq S^\prime$ then we simply assign the splittable jobs to the machines until we run out of splittable processing jobs. Then clearly $T=T_U$ where $T$ is the maximum makespan the algorithm produces
+
+The second case is when $R < S^\prime$. Therefore the algorithm makes the load of each machine equal to $T_U$ and assigns the remaining splittable jobs evenly between all the machines, so we overall end up with $T=T_U + \frac{S^\prime-R}{m}$
+
+\textbf{Analysis of the approximation ratio}
+\newline
+Let $T^*$ be the optimal makespan and $T_U^*$ the optimal makespan for $U$ alone, i.e after the unsplittable jobs were assigned. We know from the lecture that
+
+\[
+T_U \;\le\; \tfrac{3}{2}\,T_U^* \;\le\; \tfrac{3}{2}\,T^*.
+\]
+
+Then when we get to assigning the splittable jobs we will have 2 cases.
+
+If $S'\le R$, then we have enough leftover capacity to maintain the maximum makespan $T_U$ while still being able to assign the splitable jobs, hence $T=T_U$. 
+
+However, If $S'>R$, we first increase the load of all machines $L_i$ to $T_U$
+(using $R$ units of processing time) and then spread the leftover $S'-R$ evenly which basically gives us the average work done per machine. Let P denote the total processing time of all splittable and unsplittable jobs, then in the second case we have:
+\[
+T \;=\; T_U+\frac{S'-R}{m}
+\;=\; \frac{\sum_i L_i + S'}{m}
+\;=\; \frac{P}{m}.
+\]
+
+Every possible assignment of job must satisfy $T^*\ge P/m$ and $T^*\ge T_U^*$ (obviously if you add splittable jobs it will be $\geq$ the maximum makespan after the unsplittable jobs were assigned).
+Using the previous inequaltities, we can deduce that the makespan our algorithm produces is the maximum between $T_U$ or the average work done per machine.
+\[
+T \;=\; \max\!\left\{\,T_U,\;\frac{P}{m}\right\}
+\;\le\; \max\!\left\{1.5*\,T^*,\; T^*\right\}
+\;=\; 1.5*\,T^*.
+\]
+Thus the approximation ratio is
+
+\[\frac{T}{T^*}\leq 1.5\]
+
+
+
+\subsection*{2.1}
+Let $P=\{p_1,\dots,p_n\}$ with $p_i=(x_i,y_i,w_i)$, and let $W=\sum_{i=1}^n w_i$ denote the total weight.
+My idea is to compute the  "most" middle point with respect to the sum. So after we sort the points in ascending order for both dimensions $x$ and $y$ (we will mostly focus on the $x$ dimension because the algorithm and proof are exactly the same for the $y$ dimension). 
+
+We want to find the first $x_{i}$ such that the cumulative prefix sum is $\sum_{i=1}^{n} w_i \geq W/2$. The same reasoning is applied over the $y$ dimension to find the optimal $y$ coordinate.$^3$ 
+
+\begin{algorithm}
+\caption{Closest point}
+\begin{algorithmic}[1] 
+\Function{ClosestPoint}{$P$}
+    \State YSorted = sort $P$ by y
+    \State XSorted = sort $P$ by x
+    \State W =  $\sum_{i=1}^{n} w_i$
+    \State declare xCandidate, yCandidate
+    \State $S=0$
+    \For{each point $x_i,w_i$ in xSorted}
+        \State $S+=w_i$
+        \State if $S \geq W/2$ then $xCandidate = x_i;$ and break
+    \EndFor
+    \State $S=0$
+    \For{each point $y_i,w_i$ in ySorted}
+        \State $S+=w_i$
+        \State if $S \geq W/2$ then $yCandidate = y_i;$ and break
+    \EndFor
+
+    \State return (xCandidate, yCandidate)
+    
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+\newpage
+
+\textbf{This entire correctness section was rewritten}
+
+\textbf{Correctness}
+Overall, we want to minimize the following sum
+\[
+\sum_{i=1}^n w_i (|x-x_i| + |y-y_i|).
+\]
+Since we can distribute the weights $w_i$ over both sums we get 
+\[
+\sum_{i=1}^n w_i\cdot|x-x_i| \;+\; \sum_{i=1}^n w_i\cdot|y-y_i|.
+\]
+Hence we can focus the proof on one dimension (the $x$–dimension); the $y$–case is identical. So we want to minimize
+\[
+f(x)=\sum_{i=1}^n w_i|x-x_i|.
+\]
+
+We analyze the derivative $f'(x)$ to locate a minimizer. (Note: $f$ is not differentiable at points $x=x_i$)$^2$
+So for $x\neq x_i$,
+\[
+f'(x)=\sum_{i=1}^n w_i\,\operatorname{sgn}(x-x_i).
+\]
+We also know $f$ is convex because $|\cdot|$ is convex, and a positive weighted sum of convex functions is convex as well. Thus any local minimizer is a global minimizer, and more precisely $x^\ast$ is optimal when $0$ lies between the left and right derivatives. So we want an $x^\ast$ where the derivative is as close to $0$ as possible$^1$.
+
+Sort the points so that $x_1 \leq x_2 \le \cdots \le x_n$ with their corresponding weights. Let
+\[
+S_k = \sum_{i=1}^k w_i,\qquad W = \sum_{i=1}^n w_i.
+\]
+Let $k$ be the smallest index such that $S_k \geq W/2$. I claim that any minimizer $x^*$ lies in the interval $[x_{k},x_{k+1}]$ and, in particular, that $x_k$ is an optimal solution.
+
+Furthermore, note that
+\[
+\operatorname{sgn}(x-x_i)=
+\begin{cases}
++1, & \text{if } x > x_i,\\
+-1, & \text{if } x < x_i,
+\end{cases}
+\]
+
+So, intuitively, the derivative is the total weight to the left of $x$ minus the total weight to the right of $x$.
+
+Now if $x^* \in (x_{k},x_{k+1})$, then exactly the first $k$ points lie to the left of $x^*$ and the rest lie to the right, so
+\[
+\sum_{\,x_i < x^*} w_i = S_k,
+\qquad
+\sum_{\,x_i > x^*} w_i = W - S_k .
+\]
+Hence, between two consecutive points $x_{k}<x_{k+1}$, $f$ is linear and its slope is
+\[
+f'(x)=\sum_{i=1}^n w_i\,\operatorname{sgn}(x-x_i)
+= \underbrace{\sum_{x_i<x} w_i}_{S_k}\;-\;\underbrace{\sum_{x_i>x} w_i}_{W-S_k}
+= 2S_k - W,\qquad x\in(x_{k},x_{k+1}).
+\]
+
+Since on $(x_{k},x_{k+1})$ we have $f'(x)=2S_k-W$, the distance of the slope to $0$ is
+\[
+|f'(x)|=\big|2S_k-W\big|.
+\]
+
+
+By choice of $k$ (smallest with $S_k\ge W/2$), the closest prefix sums are $S_{k-1}$ and $S_k$, so the slopes just left/right of $x_k$ are $2S_{k-1}-W$ and $2S_k-W$.
+
+These are the derivative values closest to $0$ among all intervals. If
+$S_{k}=W/2$, then $f'(x)=0$ on $(x_{k},x_{k+1})$ and any $x^*\in[x_{k},x_{k+1}]$
+is optimal, otherwise the slopes are negative/positive, so $f$ decreases before
+$x_k$ and increases after $x_k$, hence $x_k$ minimizes $f$.
+
+Finally, the same minimization steps apply to the $y$–dimension.
+\[
+g(y)=\sum_{i=1}^n w_i|y-y_i|.
+\]
+
+The $y$-coordinate is handled identically after sorting by $y$: let $k'$ be the smallest index with $\sum_{i=1}^{k'} w_i \ge W/2$ (in $y$-sorted order) and set $y^*=y_{k'}$.
+
+
+
+\textbf{Time complexity}
+each for loop takes $n$ iterations since we are looping over $n$ points. Sorting is known to be $O(nlog(n))$ for both lists. Therefore, the running time is $O(nlog(n))$.
+
+\subsection*{2.2}
+Let the optimal manhattan point that our algorithm selected be denoted as $P=(x,y)$, the optimal point is $P^*=(x^*,y^*)$ for the weighted sum of the euclidean distance, and finally, let $P_i=(x_i,y_i,w_i)$ be any point in the set given. Let $\bar{P}$ denote the displacement between any 2 points
+
+$\bar{P} = (\bar{x}, \bar{y})$ where $\bar{x}=x_1-x_2$ and $\bar{y} = y_1 - y_2$
+
+I will start by proving some inequalities relating to the Manhattan distance and euclidian distance.
+
+We know that 
+
+\[
+\sqrt{\bar{x^2} + \bar{y^2}} \leq \abs{\bar{x}} + \abs{\bar{y}}  
+\]
+
+This is because
+
+\[0 \leq 2|\bar{x}\bar{y}|\]
+
+add $\bar{x^2} + \bar{y^2}$ to both sides
+\[
+\bar{x^2} + \bar{y^2} \leq 2|\bar{x}\bar{y}|+  \bar{x^2} + \bar{y^2} = (|\bar{x}| + |\bar{y}|)^2
+\]
+take the square root of both sides
+\[
+\sqrt{\bar{x^2} + \bar{y^2}} \leq \abs{\bar{x}} + \abs{\bar{y}}  
+\]
+
+
+Furthermore, we can also derive that the Manhattan distance is $\leq$ $\sqrt{2}$ times euclidean distance
+
+\[
+(\abs{\bar{x}} + \abs{\bar{y}})^2 = \bar{x^2} + \bar{y^2} + 2\bar{x}\bar{y} \leq 2(\bar{x^2} + \bar{y^2})
+\]
+
+\[
+\abs{\bar{x}} + \abs{\bar{y}} \leq \sqrt{2}\sqrt{(\abs{\bar{x^2}} + \abs{\bar{y^2}}) }
+\]
+
+so overall we have the following inequality for any point
+\[
+\sqrt{\bar{x^2} + \bar{y^2}} \leq
+\abs{\bar{x}} + \abs{\bar{y}} \leq \sqrt{2}\sqrt{\bar{x^2} + \bar{y^2}}
+\]
+
+Now if we multiply both sides by the sum of the weighted displacement we get
+
+
+\[
+\sum_{i=1}^n w_i * \sqrt{(x^2 + y^2} \leq
+\sum_{i=1}^n w_i * \abs{\bar{x}} + \abs{\bar{y}}  \leq \sum_{i=1}^n w_i * \sqrt{2}\sqrt{(\bar{x^2} + \bar{y^2}})
+\]
+
+
+So to avoid large unreadable sums, I will denote $M(P)$ as the weighted Manhattan distance and $E(P)$ as the weighted Euclidian distance sum for any given point $P$
+
+\[
+E(P) \leq M(P) \leq \sqrt{2}E(P)
+\]
+\[E(P^*) \leq M(P^*) \leq \sqrt{2}E(P^*)\]
+
+Since we showed that our algorithm gives a point that minimizes the weighted sum of the manhattan distance, so  we have that. 
+\[M(P) \leq M(P^*)\]
+
+Since we know that the optimal point $P^*$ is optimal for the weighted sum of euclidean distances then it must be the case that:
+
+\[(P^*) \leq E(P)\]
+
+\[E(P) \leq M(P) \leq M(P^*) \leq \sqrt{2}E(P^*)\]
+\[E(P) \leq \sqrt{2}E(P^*)\]
+
+\[E(P)/E(P^*)=\sqrt{2}\]
+
+So we just showed that the point found by the algorithm $P$ has a weighted sum of
+Euclidean distances that is at most $\sqrt{2}$ times the optimal sum seen on the right hand side of the inequality, which makes $\sqrt{2}$ the approximation ratio
+
+\section{Sources}
+\begin{enumerate}
+    \item \url{https://en.wikipedia.org/wiki/Convex_function}
+    \item \url{https://allen.in/jee/maths/signum-function}
+    \item \url{https://en.wikipedia.org/wiki/Weighted_median}
+\end{enumerate}
+
+
+\end{document}

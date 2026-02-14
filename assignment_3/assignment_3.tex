@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{inconsolata}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{mathtools}
+\usepackage{soul,color}
+\usepackage{amssymb}
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}%
+\DeclarePairedDelimiter\norm{\lVert}{\rVert}%
+\begin{document}
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true,
+  frame=single,
+  breaklines=true
+}
+\title{assignment 3}
+
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge \textbf{Assignment 3}}\par
+  \vspace{2cm}
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Name:}   & Ali Mousa Baqer Al-Muslim \\
+    \textbf{Program:}& Computer science – algorithms, languages and logic, MSc  \\
+    \textbf{Email:}  & {\texttt{almuslim@chalmers.se}}
+  \end{tabular}
+  \vfill
+  {\large \today}
+\end{titlepage}
+\section*{Problem 5}
+\subsection*{5.1}
+Let $\{a_1,a_2,a_3\}$ be the set of elements given to any deterministic algorithm. When such an algorithm takes this input, the first step will be to take a pair of elements then establishes a relative order between them by comparing them. For the sake of an example, assume that the deterministic algorithm first compares the first pair, that is $a_1$ and $a_2$, and suppose $a_1 < a_2$.
+
+Now it must compare $a_3$ with one of them. If it compares $a_3$ with $a_1$
+and learns $a_1 < a_3$, then both orders
+\[ a_1 < a_3 < a_2 \quad\text{and}\quad a_1 < a_2 < a_3 \]
+are still possible, but they have different medians.
+So after only two comparisons, the algorithm still cannot know the median.
+Therefore, in the worst case it must do a third comparison.
+
+
+\subsection*{5.2}
+\textbf{Variables}
+
+\begin{algorithm}
+\caption{Las Vegas median ($\{a,b,c\}$)}
+\begin{algorithmic}[1]
+\State choose pair of elements uniformly at random. Call the pair $(a_1,a_2)$
+\If{$a_1 \leq a_2$}
+    \State $bigger = a_2$
+    \State $smaller = a_1$
+\Else
+    \State $bigger = a_1$
+    \State $smaller = a_2$
+\EndIf
+\State pick the final element and call it $a_3$
+\If{$bigger \leq a_3$}
+    \State return $bigger$
+\Else
+    \State return $max(a_3,smaller)$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Explanation}
+The idea of the Las Vegas algorithm lies in picking a random pair. To that end, we will consider the following possible set of input of 3 elements. For the sake of the explanation the input will have the following ordering (but in general we do not assume that in the algorithm this is just to explain)
+\[\{S,M,B\} \qquad S \leq M \leq B \]
+The ideal case scenario for the algorithm is to pick the pair that is the 2 smallest elements $(S,M)$, then the algorithm will compare the final element $B$ to $M$ and find out that $B \geq M$ and so $M$ must be the median element which takes the algorithm 2 comparisons to compute.
+
+\textbf{Expected value:} Let $\Omega$ denote the set of possible pairs the algorithm can pick at random so $\Omega=\{(S,M),(S,B),(B,M)\}$ and let $X: \Omega \xrightarrow{} \{2,3\}$, so the random variable function maps the set of possible pairs into how many comparisons the algorithm will take.
+
+Therefore, we can easily compute the expected value of $X$ because the probability of picking the good pair is $1/3$ which will lead to the algorithm taking two comparisons, and any other bad pair leads to the algorithm taking 3 comparisons to find the median
+
+\[E[X] = \frac{1}{3} \cdot 2 + \frac{2}{3} \cdot 3 = \frac{8}{3} < 3\]
+So the Las Vegas algorithm gives us an expected number of comparisons strictly lower than 3.
+
+\subsection*{Problem 5.3}
+Any deterministic algorithm needs to make 2 comparisons in the worst case. Suppose the input is given as $\{a,b,c\}$, then suppose the algorithm compares $a$ with $b$ let the result in that be stored in $z=min(a,b)$. Then no matter what it will still need to compare $z$ to $c$ because $c < a < b$ is still a valid order at that point. 
+
+
+Now consider any Las Vegas algorithm for finding the minimum of 3 elements. By definition, the Las Vegas algorithm is always correct and randomness only affects the number of expected comparisons it performs.
+
+To that end we consider the arbitrary input $\{a,b,c\}$. Whatever choices the Las Vegas algorithm uses/makes, the first operation that gives it information about the input must be a comparison between two of the elements, say between $x$ and $y$ from $\{a,b,c\}$. Say it learned $x < y$ After this single comparison, there is still a third element $z$ that has not been compared to the current candidate minimum. The ordering
+\[
+z < x < y \quad \text{and} \quad x < y < z 
+\]
+is still consistent with all information that the algorithm has seen so far. Hence the algorithm cannot stop after only one comparison and still guarantee correctness so it must perform at least one more comparison in every possible run.
+
+Therefore, on this input, we define the random variable
+\[
+X = \text{“number of comparisons performed by the Las Vegas algorithm”}
+\]
+$X \ge 2$ in every outcome. So
+\[
+\mathbb{E}[X] \ge 2.
+\]
+This argument holds for every possible input ordering, so the worst-case expected number of comparisons of any Las Vegas algorithm is at least $2$.
+
+Hence, randomization cannot improve the expected number of comparisons of finding the minimum for 3 elements.
+
+
+\section*{Problem 6}
+We will use dynamic programming to formulate such an algorithm, but first we need to define what Opt is in this context
+
+\subsection*{Opt definition}
+
+For this dynamic programming algorithm we need to remember the last two vertices of the path because of the extra requirement of turn costs.
+
+For a subset $S\subseteq V$ and any two distinct vertices $u,v\in S$
+we define
+\[
+\mathrm{Opt}(S,u,v)
+\]
+to be the minimum cost of a path whose vertex set is exactly $S$, that visits every vertex of $S$ at least once, and ends with the ordered pair $(u,v)$ (so the last edge is $(u,v)$).
+
+If there is no such path, we set $\mathrm{Opt}(S,u,v)=\infty$.
+
+To account for the turn costs during a path later, we can easily see that $\mathrm{Opt}(S,u,v)$ is the cost of the best path $P$
+\[
+P=(\dots, w, u, v)
+\]
+whose vertex set is $S$, with $u$ second to last and $v$ last. Vertices are allowed to appear multiple times in $P$, but every vertex of $S$ appears at least once and no vertex outside $S$ is visited.
+
+\subsection*{Base case}
+
+For each edge $\{u,v\}\in E$ (note the redundancy because of the undirected nature of the given graph $G$) we define
+\[
+\mathrm{Opt}(\{u,v\},u,v) = c(u,v) \qquad
+\mathrm{Opt}(\{u,v\},v,u) = c(u,v)
+\]
+
+These correspond to paths of length $1$ that visit both $u$ and $v$ once and whose vertex set is exactly $\{u,v\}$. There is no turn cost yet for paths of length $1$, because turn costs get added only when we go through at minimum $2$ edges.
+
+All other entries with $|S|=2$ are set to $\infty$ since so far they have no valid path.
+
+Note that this is the simplest nontrivial base case, as in any other case if we had a graph that has less than $2$ vertices then the shortest path cost will always be simply $0$.
+
+\subsection*{Opt recurrence}
+
+Consider a set $S\subseteq V$ with $|S|\ge 2$ and two distinct vertices
+$u,v\in S$ such that $\mathrm{Opt}(S,u,v)$ is finite. By definition this is the cost of some path
+\[
+P=(\dots, u, v)
+\]
+whose vertex set is $S$ and that ends with the ordered pair $(u,v)$.
+
+From this state we can extend the path by one more edge. Let $w\in V$ be such that $(v,w)\in E$ and $w\neq v$. Then we can append $w$ at the end of $P$ to obtain
+\[
+P'=(\dots, u, v, w)
+\]
+The new vertex set is
+\[
+S' = S \cup \{w\}
+\]
+If $w\in S$ we are simply revisiting a vertex, and if $w\notin S$ we are visiting a new vertex.
+
+The cost of $P'$ is the cost of $P$ plus the edge cost $c(v,w)$ and the turn cost $t\big((u,v),(v,w)\big)$ at $v$, since from this point on the path has at least two edges. Thus, for certain $S$, $v$ and $w$, and ranging over all possible choices of $u\in S$ with $(u,v)\in E$ and $u\neq v$, we get the following recurrence
+\[
+\mathrm{Opt}(S',v,w)
+=
+\min_{\substack{u \in S \\ u \neq v \\ (u,v)\in E}}
+\Bigl(
+  \mathrm{Opt}(S',v,w),
+  \mathrm{Opt}(S,u,v)
+    + c(v,w)
+    + t\bigl((u,v),(v,w)\bigr)
+\Bigr).
+\]
+
+
+
+we compute this recurrence for every subset $S \subseteq V$ and every ordered pair $(u,v)$ where $u,v \in S$
+
+To explain the recurrence in words, we create a $S\subseteq V$, a vertex $v\in S$ and a neighbor $w$ of $v$, and set $S' = S \cup \{w\}$. Any path $P$ counted by $\mathrm{Opt}(S',v,w)$ must end with three vertices of the form $P=(\dots,u,v,w)$, where $u\in S$, $u\neq v$ and $(u,v)\in E$. The prefix $(\dots,u,v)$ is then a valid path for the state $(S,u,v)$, and has cost $\mathrm{Opt}(S,u,v)$. Extending this path by the edge $(v,w)$ adds the edge cost $c(v,w)$ and the turn cost $t\big((u,v),(v,w)\big)$ at $v$. By taking the minimum over all possible choices of $u$ with $(u,v)\in E$, we obtain the aforementioned recurrence opt formula. 
+If $w\notin S$, then $S'=S\cup\{w\}$ is strictly larger and this step corresponds to visiting a new vertex for the first time, while if $w\in S$, then $S'=S$ and this step corresponds to revisiting an already visited vertex; in both cases we still add the edge and turn costs for traversing $(v,w)$.
+
+Furthermore, we compare the aforementioned possible cheapest candidate to the path by the cheapest already stored and get the smaller one,  in this way, all different paths that end in the same state $(S', v, w)$ are merged into a single Opt entry so we never recompute $Opt(S', v, w)$ from scratch when we see the same $S'$ again, we only check whether the new path gives a smaller cost than the one we already stored.
+
+
+\textbf{Recomputation note.}
+Even though the recurrence allows revisiting vertices (so it is possible that $w\in S$ and hence $S\cup\{w\}=S$),
+this does not blow up the running time: the algorithm does not follow a walk edge-by-edge, it only relaxes DP states.
+When processing a fixed state $(S,u,v)$, we iterate over all neighbors $w$ of $v$ and do one constant-time update
+\[
+\mathrm{Opt}(S\cup\{w\},v,w)\ \leftarrow\ 
+\min\Bigl(\mathrm{Opt}(S\cup\{w\},v,w),\ \mathrm{Opt}(S,u,v)+c(v,w)+t\big((u,v),(v,w)\big)\Bigr).
+\]
+Thus each quadruple $(S,u,v,w)$ with $S\subseteq V$, $u,v\in S$, $u\neq v$, and $(v,w)\in E$ contributes $O(1)$ work, and the
+total number of such quadruples is
+\[
+\sum_{S\subseteq V}\ \sum_{\substack{u,v\in S\\u\neq v}}\deg(v)
+\ \le\
+2^n\cdot n\cdot(n-1)\cdot n
+\ =\
+O(2^n n^3).
+\]
+
+\textbf{Minor remark for why $n$ upper bounds revisits}:
+We consider an minimum cost path and call it $P=(v_1,\dots,v_k)$.
+For each $i\ge 2$ let $S_i=\{v_1,\dots,v_i\}$ and we view the path as a sequence of DP states $(S_i,v_{i-1},v_i)$.
+We claim that no state $(S,u,v)$ can appear twice in this sequence, because if $(S_i,v_{i-1},v_i)=(S_j,v_{j-1},v_j)$ for some $i<j$ then the path goes from the same state back to the same state while only adding non negative cost edges and turns. Therefore, for a fixed visited set $S$ and a fixed vertex $v\in S$, the path can reach $v$ at most once for each possible predecessor
+$u\in S\setminus\{v\}$. There are at most $|S|-1\le n-1$ such predecessors, hence $v$ is visited at most $|S|\le n$ times while the visited set stays equal to $S$.
+
+
+
+
+
+
+
+\medskip
+\noindent
+
+
+
+
+
+
+\medskip
+\noindent
+So in the end we look at all ordered pairs $(u,v)$ and take the best one:
+\[
+\min_{\substack{u,v\in V\\u\neq v}}
+\mathrm{Opt}(V,u,v)
+\]
+
+This value is exactly the cost of the cheapest path that visits every vertex
+of $G$ at least once, with the given edge and turn costs.  
+
+Note: The path can be reconstructed by storing predecessors for each Opt state in a memoization data structure.
+
+\textbf{Proof of correctness by induction}:
+
+\textbf{Base case}: in the base we have $S=\{u,v\}$, and therefore the algorithm, will pick the optimal path costing $c(u,v)$ in the base case which is trivially optimal, so the focus will instead be put on the inductive step.
+
+\textbf{Inductive step:}
+
+\textbf{Note}: in the inductive step we only argue about the candidate value coming from the predecessor state. I will show that this candidate equals the optimum for the new state. The update $Opt(S', v, w) = min( Opt(S', v, w), candidate )$ then keeps this optimal value, because any previous value of Opt(S', v, w) also comes from a valid path and therefore cannot be smaller than the true optimum.
+
+
+We will show correctness by induction on the number of edges $k$ used by an optimal path for some state $(S,u,v)$. Let $\mathrm{OPT}^*(S,u,v)$ denote the optimal cost over all valid paths whose vertex set is exactly $S$, that visit every vertex of $S$ at least once, and end with the ordered pair $(u,v)$.
+
+For our induction hypothesis we assume that for every state $(S,u,v)$ whose optimal path uses at most $k$ edges, the value stored by the algorithm satisfies
+\[
+\mathrm{Opt}(S,u,v) = \mathrm{OPT}^*(S,u,v)
+\]
+
+Now we show optimality for any state whose optimal path uses $k\!+\!1$ edges. Let $(S,u,v)$ be such a state and let $P$ be an optimal path realizing $\mathrm{OPT}^*(S,u,v)$, so
+\[
+P = (v_0,\dots,v_{k-1},u,v)
+\]
+where the last two vertices are $(u,v)$ and let $w = v_{k-1}$. Let $P_{\text{prev}}$ be the path obtained by removing the last edge $(u,v)$,
+\[
+P_{\text{prev}} = (v_0,\dots,v_{k-1},u)
+\]
+and let $S_{\text{prev}}$ be the vertex set of $P_{\text{prev}}$. Then $P_{\text{prev}}$ is a valid path for the state $(S_{\text{prev}},w,u)$, and its vertex set satisfies
+\[
+S = S_{\text{prev}} \cup \{v\}
+\]
+since $P$ only differs from $P_{\text{prev}}$ by the final step to $v$.
+
+The path $P_{\text{prev}}$ uses exactly $k$ edges, so by the induction hypothesis we have
+\[
+\mathrm{Opt}(S_{\text{prev}},w,u) = \mathrm{OPT}^*(S_{\text{prev}},w,u) = \mathrm{cost}(P_{\text{prev}})
+\]
+By the recurrence, for the state $(S,u,v)$ we have
+\[
+\mathrm{Opt}(S,u,v)
+=
+\min_{\substack{t \in S_{\text{prev}} \\ t \neq u \\ (t,u)\in E}}
+\mathrm{Opt}(S_{\text{prev}},t,u)
++
+c(u,v)
++
+t\big((t,u),(u,v)\big)
+\]
+For each $t$ in $S$ we get one candidate value that could be the current optimal minimum for $\mathrm{Opt}(S,u,v)$.
+In particular, if we choose $t = w$, the candidate value is
+\[
+\mathrm{Opt}(S_{\text{prev}},w,u)
++
+c(u,v)
++
+t\big((w,u),(u,v)\big).
+\]
+By the induction hypothesis and the definition of $P_{\text{prev}}$ we have
+\[
+\mathrm{cost}(P_{\text{prev}})
++
+c(u,v)
++
+t\big((w,u),(u,v)\big)
+=
+\mathrm{cost}(P)
+=
+\mathrm{OPT}^*(S,u,v).
+\]
+Thus at least one candidate in the minimum is exactly $\mathrm{OPT}^*(S,u,v)$.
+
+Moreover, for any $t$ in the index set, the corresponding candidate
+\[
+C_t
+=
+\mathrm{Opt}(S_{\text{prev}},t,u)
++
+c(u,v)
++
+t\big((t,u),(u,v)\big)
+\]
+is the cost of some valid path for the state $(S,u,v)$ (obtained by taking an optimal path for $(S_{\text{prev}},t,u)$ and extending it by $(u,v)$). Since $\mathrm{OPT}^*(S,u,v)$ is the minimum cost over all valid paths for $(S,u,v)$, no such candidate can be smaller than the true optimum, and hence $C_t \ge \mathrm{OPT}^*(S,u,v)$ for all $t$.
+
+Therefore every candidate is at least $\mathrm{OPT}^*(S,u,v)$, and at least one candidate is exactly $\mathrm{OPT}^*(S,u,v)$. Taking the minimum over all candidates gives
+\[
+\mathrm{Opt}(S,u,v) = \mathrm{OPT}^*(S,u,v),
+\]
+$\blacksquare$
+
+
+\subsection*{Running time}
+
+The Opt function computes $2^n$ choices with $n^2$ possible choices for all ordered pairs of vertices $u,v \in V$. So there are at most $O(2^n n^2)$ states. For each state $(S,u,v)$ we minimise by looping over all neighbors $w$ of $v$ (in the worst case $O(n)$ choices) and updating the corresponding state $(S \cup \{w\},v,w)$. Hence the total running time is $O(2^n n^3) = O^*(2^n)$
+
+
+
+\end{document}

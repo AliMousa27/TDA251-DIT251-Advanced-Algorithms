@@ -1,0 +1,551 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{inconsolata}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{mathtools}
+\usepackage{color,soul}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\newlength\myindent
+\setlength\myindent{2em}
+\newcommand\bindent{%
+  \begingroup
+  \setlength{\itemindent}{\myindent}
+  \addtolength{\algorithmicindent}{\myindent}
+}
+\newcommand\eindent{\endgroup}
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}%
+\DeclarePairedDelimiter\norm{\lVert}{\rVert}%
+\begin{document}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true,
+  frame=single,
+  breaklines=true
+}
+
+
+
+\title{Exam}
+
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge \textbf{Exam}}\par
+  \vspace{2cm}
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Name:}   & Ali Mousa Baqer Al-Muslim \\
+    \textbf{Program:}& Computer science – algorithms, languages and logic, MSc  \\
+    \textbf{Email:}  & \href{mailto:you@example.com}{\texttt{almuslim@chalmers.se}}
+  \end{tabular}
+  \vfill
+  {\large \today}
+\end{titlepage}
+
+
+\section*{NP completeness}
+For ease of referral, I will call the problem for the exam the "Clusters problem".
+
+To show NP completeness for any given problem, we need to do the following:
+\begin{enumerate}
+    \item Show NP-Hardness, that is, by polynomially reducing a known NP-complete problem into the problem at hand. I will reduce from Hamiltonian Path (HP), so $HP \leq_p \text{Clusters Problem}$.
+    \item The reduction should be done in polynomial time.
+    \item Solution verification should be done in polynomial time
+\end{enumerate}
+
+\textbf{Decision version of the Clusters problem:}
+Given an undirected graph $G=(V,E)$ whose vertices are partitioned into pairwise disjoint clusters $C_1,\dots,C_n$, positive edge costs $c_e>0$ for all $e\in E$, and a cost cap $L$, does there exist a path $P$ in $G$ such that:
+\begin{itemize}
+    \item $P$ traverses at least one internal edge from every cluster and
+    \item the total cost of $P$ is at most $L$
+\end{itemize}
+
+\textbf{Membership in NP:}
+Given a candidate path $P=(e_1,e_2,\dots,e_k)$, we can verify it in polynomial time by computing  $Cost(P)=\sum_{i=1}^k c_{e_i}$ and checking $Cost(P)\le L$, and scanning the edges of $P$ and marking every cluster for which $P$ contains an internal edge. Finally we check that all clusters were marked.
+
+Clearly this can be done in polynomial time since the operations are simple and the path is finite.
+
+\textbf{NP-Hardness via reduction from Hamiltonian Path}
+We use the standard decision version of Hamiltonian Path. Given an undirected graph $H=(V_H,E_H)$, does there exist a simple path that visits every vertex in $V_H$ exactly once?$^1$
+
+Let $|V_H|=n$ and $|E_H|=m$. From an instance $H$ of HP, we construct an instance of the Clusters problem as follows:
+For each vertex $v\in V_H$, create two vertices $v^{in}$ and $v^{out}$ in $G$, and define one cluster
+\[
+C_v = \{v^{in}, v^{out}\}
+\]
+Add the internal edge $(v^{in},v^{out})$ with cost $1$.
+
+For each edge $\{u,v\}\in E_H$, we add two undirected external edges in $G$:
+\[
+(u^{out}, v^{in}) \quad \text{and} \quad (v^{out}, u^{in})
+\]
+each with cost $1$.
+
+Finally set the cap to
+\[
+L = 2n-1
+\]
+This construction clearly runs in polynomial time and produces a graph with $2n$ vertices and $n+2m$ edges. All edges have positive cost.
+
+We show that the HP instance is a YES instance iff the constructed Clusters instance is a YES instance.
+
+\[
+\text{HP problem instance is a YES instance}\iff 
+\text{Clusters problem is a YES instance}
+\]
+$\Rightarrow $ Assume $HP$ instance is a YES instance and the graph $H$ has a Hamiltonian path
+
+Therefore there exists some sequence of a simple path that traverses all vertices in $H$
+\[P=\{v_1,v_2, \dots, v_n\}\]
+This also directly means that we can use the same exact sequence of vertex traversals but split each entry in the path to traverse from a certain $v^{in}$ to a $v^{out}$ and then move further along the path. Meaning an equally valid path we can take in $G$ is
+\[
+\{
+v_{1}^{in},v_{1}^{out},v_{2}^{in},v_{2}^{out},\dots,v_{n}^{in},v_{n}^{out}
+\}
+\]
+This path traverses all $n$ clusters because the original path traverses all vertices, and we take one step in each cluster. Furthermore, the cost of such a path is exactly $2n-1$ because we traverse all $n$ clusters and take 1 step inside each cluster so the path uses exactly $n$ internal edges and $n-1$ external edges, each of cost 1, hence total cost is $2n-1$
+
+Therefore, the Clusters problem is also YES instance.
+
+\medskip
+\noindent\textbf{($\Leftarrow$)} Assume the constructed Clusters instance has a path $P$ with $Cost(P)\le L$ that traverses at least one internal edge from every cluster. Since there are $n$ clusters and each internal edge has cost $1$, $P$ must cost at least $n$ due to the internal edges of the clusters.
+
+Furthermore, to cover internal edges from all $n$ different clusters in a single path, the path must move from one cluster to a different cluster at least $(n-1)$ times; every such move uses an external edge of cost $1$. Hence, any feasible $P$ satisfies
+\[
+Cost(P) \ge n + (n-1) = 2n-1 = L
+\]
+But if the problem is a yes instance then the cost must be at most $L$, i.e $Cost(P)\le L$, so $Cost(P)=L$ and therefore $P$ uses exactly $n$ internal edges and exactly $(n-1)$ external edges. meaning, $P$ cannot traverse any cluster's internal edge more than once, otherwise the cost would exceed $L$, so it cannot revisit a cluster. So every cluster shows up exactly once in the path.
+
+Moreover, the only external edges in $G$ are of the form $(u^{out}, v^{in})$ corresponding to original edges $\{u,v\}\in E_H$. Therefore, reading the clusters in the order they are visited by $P$ gives an ordering $v_1,\dots,v_n$ of distinct vertices such that $\{v_i, v_{i+1}\}\in E_H$ for all $i$. Hence $v_1,\dots,v_n$ is a Hamiltonian path in $H$, so the HP instance is a YES instance.
+
+So we showed NP hardness and therefore the problem is overall NP-Complete.
+\section*{Dynamic programming algorithm}
+
+\subsection*{Notation and problem restatement}
+Let $G=(V,E)$ be an undirected graph. The node set $V$ is partitioned into pairwise disjoint clusters
+$C_1,C_2,\dots,C_n$ such that
+\[
+V = C_1 \cup C_2 \cup \dots \cup C_n
+\qquad\text{and}\qquad
+C_i\cap C_j=\emptyset \ \text{ for } i\neq j.
+\]
+
+We will use the function $f$ to denote the cluster index of a vertex:
+\[
+f:V\to\{1,\dots,n\},\qquad f(v)=i \iff v\in C_i
+\]
+
+Every edge $e\in E$ has a positive cost, written $c(e)>0$.
+We will call an edge $e=(u,v)$ internal if $f(u)=f(v)$ and external if $f(u)\neq f(v)$.
+
+A path is a finite sequence of vertices so we will define any path as $P=(v_0,v_1,\dots,v_k)$. 
+
+As in the exam statement,
+the path may repeat vertices or edges and may traverse edges in both directions and Its cost is
+\[
+Cost(P)=\sum_{i=1}^k c(v_{i-1},v_i)
+\]
+
+For a path $P$ we define the set of covered clusters $Cov(P)$ as a function that returns the set of indexed clusters that the path $P$ traverses. So
+\[
+i\in Cov(P)\quad \Longleftrightarrow \quad
+\text{$P$ traverses at least one internal edge with both endpoints in $C_i$.}
+\]
+Finally, for a vertex $v$ let $N(v)=\{u\in V : (u,v)\in E\}$ denote its set of neighbors.
+
+\subsection*{Idea of the algorithm}
+The problem can be solved by trying all possible ordering of visiting the clusters with the shortest paths between their nodes, but the complexity for such a brute force approach is at least $O(n!)$ with overhead shortest path between clusters computations. Therefore, a better and more natural approach is a subset based dynamic programming algorithm that returns an exact solution for this problem.
+
+However, first we need to precompute 3 concepts
+\begin{enumerate}
+    \item Internal shortest distances
+    \item Compute the graph induced by the union of the clusters
+    \item Use the computed subgraph to compute the shortest path between any 2 vertices in the subset of clusters 
+
+\end{enumerate}
+
+
+\medskip
+\noindent\textbf{(1)Internal shortest distances}
+Consider a cluster $C_i$ and consider the subgraph made by the cluster:
+\[
+G_i=(C_i,E_i)
+\qquad\text{where}\qquad
+E_i=\{e=(u,v)\in E : u\in C_i \text{ and } v\in C_i\}
+\]
+For any $u,v\in C_i$, let $\mathrm{dist}_i(u,v)$ denote the ordinary shortest path distance from $u$ to $v$ in $G_i$.
+
+However, in the dynamic programming algorithm we do not want the ordinary distance table by itself. We need a cost
+$c_{\mathrm{int}}(u,v)$ that represents the cheapest way to go from $u$ to $v$ while traversing
+at least one internal edge in $C_i$, because only then we can say that cluster $C_i$ was covered.
+For $u\neq v$ this is automatic because any $u\to v$ path must traverse at least one edge, but for $u=v$
+the distance $\mathrm{dist}_i(u,u)=0$ corresponds to the empty path, which traverses no edge and therefore
+does not cover the cluster. If we used $\mathrm{dist}_i(u,u)=0$ in the dynamic programming algorithm, we would introduce
+unintended behavior, as now we just said that we can cover a cluster for free.
+
+\textbf{Example} suppose $C_i=\{a,b\}$ and the only internal edge is $(a,b)$.
+Assume further that all external edges incident to this cluster are only incident to $a$ so we can enter/leave the cluster only via $a$.
+Then any feasible solution that covers $C_i$ and still leaves the cluster must traverse
+\[
+a\to b\to a
+\]
+so it ends at the same vertex $a$ but still must traverse the edge to $b$ and return back to $a$.
+Thus we must have $c_{\mathrm{int}}(a,a)=c(a,b)+c(b,a)$, not $0$.
+
+Therefore, we define:
+\[
+c_{\mathrm{int}}(u,v)=
+\begin{cases}
+\mathrm{dist}_i(u,v) & \text{if } u\neq v,\\[10pt]
+\min\limits_{\substack{w\in C_i\\ (u,w)\in E_i}}
+\Big(c(u,w)+\mathrm{dist}_i(w,u)\Big) & \text{if } u=v,
+\end{cases}
+\]
+where the second line enforces that at least one internal edge is traversed.
+If $u$ has no internal neighbor in $G_i$, the minimum is over an empty set and we set $c_{\mathrm{int}}(u,u)=\infty$.
+
+\medskip
+\noindent Finally, to compute all values $\mathrm{dist}_i(u,\_)$ for a fixed cluster $C_i$, we run Dijkstra once
+for each starting point $u\in C_i$ on the graph $G_i$ and then we apply the definition above to obtain $c_{\mathrm{int}}$.
+
+\medskip
+\noindent\textbf{(2) Compute the graph induced by the union of the clusters:} To this end, we will define the subgraph $G_S$ induced by the union of the clusters of $S$ which we formally define as follows:
+\[
+G_S=(V,E_{ext} \bigcup_{\substack{i \in S}} E_i )
+\]
+We compute $G_S$ for every possible subset $S \subseteq C$
+
+\medskip
+\noindent\textbf{(3) Use the computed subgraph to compute the shortest path between any 2 vertices in the subset of clusters:} Finally, we use the computed subgraph $G_S$ to get the shortest distance between all pairs of vertices by running Dijkstra's algorithm on each vertex. 
+
+This exponential precomputation step is in fact necessary to ensure the correctness of the algorithm when attempting to find the true optimal shortest path, as this approach allows for revisiting clusters and going through previously traversed internal edges.
+
+
+\subsection*{Opt definition}
+After preprocessing, we will now define the actual dynamic programming table.
+
+For any subset of clusters $S\subseteq\{1,\dots,n\}$ and any vertex $v\in V$, we define
+\[
+Opt(S,v)
+\]
+to be the minimum cost of any  path $P$ in $G$ such that:
+\begin{itemize}
+    \item $P$ ends at $v$, and
+    \item $Cov(P)=S$, meaning that $P$ covers exactly the clusters indexed by $S$.
+\end{itemize}
+If no such path exists, then $Opt(S,v)=\infty$.
+
+\medskip
+\noindent
+
+For convenience, we will also define the set of vertices belonging to clusters in $S$ as
+\[
+V(S)=\{x\in V : f(x)\in S\}
+\]
+
+\subsection*{Base case}
+If we want to cover exactly one cluster $C_i$, then we must traverse at least one internal edge in that cluster.
+Since the starting vertex is free, we can start at any $u\in C_i$ and end at any $v\in C_i$ while using  the
+minimal $c_{\mathrm{int}}(u,v)$.
+
+Therefore, for every $i\in\{1,\dots,n\}$ and every $v\in C_i$ the base cases will be
+\[
+Opt(\{i\},v)=\min_{u\in C_i} c_{\mathrm{int}}(u,v)
+\]
+For vertices $v\notin C_i$ we have $Opt(\{i\},v)=\infty$.
+
+\subsection*{Recurrence}
+Let $S\subseteq\{1,\dots,n\}$ with $|S|=i$ be a set of already covered clusters, and let $j\notin S$ be the next cluster we want to add.
+
+Consider an endpoint $w\in C_j$. The path counted by $Opt(S\cup\{j\},w)$ can be split into three parts:
+
+\begin{enumerate}
+    \item A path that covers exactly the clusters in $S$ and ends at some vertex $u\in V(S)$.
+    \item A path from $u$ to some entry vertex $v\in C_j$ that only uses edges from $G_S$. We will call such a shortest path $ds(u,v)$.
+    \item A path inside $C_j$ from $v$ to $w$ that traverses at least one internal edge, with cost $c_{\mathrm{int}}(v,w)$.
+\end{enumerate}
+
+So by minimizing over all possible choices of $u\in V(S)$ and $v\in C_j$, we get the recurrence:
+\[
+Opt(S\cup\{j\},w)
+=
+\min_{\substack{u\in V(S)\\ v\in C_j}}
+\Big(Opt(S,u) + ds(u,v) + c_{\mathrm{int}}(v,w)\Big)
+\]
+
+\textbf{Motivation for (2):} Initially, I had defined a subgraph to contain only external edges and then precomputed shortest paths between such vertices that are adjacent to external edges. However that only allows revisits that go from one vertex adjacent to an external edge to another, which basically means that we cannot go through clusters to visit other vertices which we do want in this problem as there might be a shorter path that revisits clusters and goes through internal edges to visit a new cluster. Therefore, unfortunately this worsens the complexity as a trade-off for correctness as analyzed in the running time section
+
+\textbf{Note:} If like in assignment 3, we had turnover costs, then the recurrence would also need to keep track of the previous state and the Opt definition would become $Opt(S,u,v)$, but since we don't need to keep track of the previous vertex, we can skip that part and simply track the end vertex.
+
+\subsection*{Extracting the final answer}
+Let $C=\{1,2,\dots,n\}$ denote the set of all clusters. The optimal solution value is
+\[
+\min_{v\in V} Opt(C,v)
+\]
+% -------------------- PREPROCESS --------------------
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\Function{Preprocess}{$G=(V,E),\ \{C_i\}_{i=1}^n,\ f,\ c$}
+
+    \State{// precompute internal shortest distances inside each cluster}
+    \State{// dist[(u,v)] = shortest path cost from u to v using ONLY internal edges of their cluster}
+    \State $dist =$ empty hashmap with default $\infty$
+
+    \For{$i = 1$ to $n$}
+        \State{// subgraph induced by cluster $C_i$ with only internal edges}
+        \State $G_i = G[C_i]$
+        \ForAll{$u \in C_i$}
+            \State $distance = Dijkstra(G_i, u)$
+            \ForAll{$v \in C_i$}
+                \State $dist[(u,v)] = distance[v]$
+            \EndFor
+        \EndFor
+    \EndFor
+
+    \State{// create $c_{\mathrm{int}}$ from $dist$}
+    \State $c_{\mathrm{int}} =$ empty hashmap with defaults $\infty$
+
+    \For{$i = 1$ to $n$}
+        \ForAll{$u \in C_i$}
+            \ForAll{$v \in C_i$}
+                \If{$u \neq v$}
+                    \State $c_{\mathrm{int}}[(u,v)] = dist[(u,v)]$
+                \EndIf
+            \EndFor
+        \EndFor
+
+        \State{// handle $u=v$
+        \ForAll{$u \in C_i$}
+            \State $best = \infty$
+            \ForAll{$w \in N(u)$ with $w \in C_i$} 
+                \State $best = \min\big(best,\ c(u,w) + dist[(w,u)]\big)$
+            \EndFor
+            \State $c_{\mathrm{int}}[(u,u)] = best$
+        \EndFor
+    \EndFor
+    \State $distances$ = empty hash map where the key is the tuple made from a vertex call it $v$ and the subset $S$. It returns another look up table we call $distances'$ such that $distances'[u] = \text{ shortest distance from $v$ to $u$ using edges only in $E_S$}$
+    \ForAll{$S \subseteq C$ }
+        \State $E_S = \{(x,y)\in E:\ f(x)\neq f(y)\ \ \textbf{or}\ \ (f(x)=f(y)\ \textbf{and}\ f(x)\in S)\}$
+        \State $G_S = (V, E_S)$
+        \ForAll{$v \in V$}
+            \State // Dijkstra returns the lookup table described earlier
+            \State $distances[S,v] = Dijkstra(G_S,v)$
+        \EndFor
+    \EndFor
+    \State \Return $(distances,c_{int})$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+
+% -------------------- SOLVE (DP) --------------------
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\Function{SolveClusters}{$G=(V,E),\ [C_1,\dots C_n],\ f,\ c$}
+
+    \State $distances, c_{int} = \Call{Preprocess}{G,\{C_i\},f,c}$
+    \State // set all cluster indicies
+    \State $C = \{1,2,\dots,n\}$ 
+
+    \State{// Opt[(S,w)] = min cost of a path that ends at w and covers exactly clusters in S}
+    \State $Opt =$ empty hashmap with default value $\infty$
+
+    \State{// base case: cover exactly one cluster $C_i$}
+    \For{$i = 1$ to $n$}
+        \ForAll{$w \in C_i$}
+            \State $best = \infty$
+            \ForAll{$v \in C_i$}
+                \State $best = \min(best,\ c_{\mathrm{int}}[(v,w)])$
+            \EndFor
+            \State $Opt[(\{i\},w)] = best$
+        \EndFor
+    \EndFor
+
+    \State{// recurrence}
+    \For{$i = 1$ to $n$}
+        \ForAll{$S \subseteq C$ with $|S|=i$}
+
+            \ForAll{$u \in V$}
+                \If{$f(u)\in S$ \textbf{and} $Opt[(S,u)] < \infty$}
+                    \State // shortest distance table from $u$ to any vertex
+                    \State $distances' = distances[S,u]$ 
+
+                    \ForAll{$j \in C$ and $j \notin S$}
+                        \ForAll{$v \in C_j$}
+                            \If{$distances'[v] < \infty$}
+                                \ForAll{$w \in C_j$}
+                                    \State $candidate = Opt[(S,u)] + distances'[v] + c_{\mathrm{int}}[(v,w)]$
+                                    \State $Opt[(S\cup\{j\},w)] = \min(Opt[(S\cup\{j\},w)],\ candidate)$
+                                \EndFor
+                            \EndIf
+                        \EndFor
+                    \EndFor
+
+                \EndIf
+            \EndFor
+        \EndFor
+    \EndFor
+
+    \State $ans = \infty$
+    \ForAll{$w \in V$}
+        \State $ans = \min(ans,\ Opt[(C,w)])$
+    \EndFor
+
+    \State \Return $ans$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+
+\section*{Running time}
+
+We will analyze the running time of the algorithm in two parts: the preprocessing step and the subset Opt recurrence.
+
+\subsection*{1) Preprocessing}
+
+\medskip
+\noindent\textbf{Internal shortest distances.}
+We consider a cluster $C_i$ and let $E_i$ be the set of internal edges in that cluster.
+We consider the subgraph of the cluster $G_i=G[C_i]=(C_i,E_i)$ and run Dijkstra once from every starting vertex $u\in C_i$.
+
+One Dijkstra run for a single vertex.$^2$
+\[
+O\big((|E_i|+|C_i|)\log |C_i|\big)
+\]
+and we run it $|C_i|$ times. Therefore, the preprocessing cost for this cluster is
+\[
+O\Big(|C_i|\cdot (|E_i|+|C_i|)\log |C_i|\Big)
+\]
+In the worst case, since $|C_i|\le |V|$ and $|E_i|\le |E|$, this is at most
+\[
+O\big(|V|\cdot (|E|+|V|)\log |V|\big)
+\]
+After that, computing the values for $c_{\mathrm{int}}(u,u)$ is just iterating over internal neighbors,
+which is linear in the number of internal edges and is dominated by the Dijkstra runs.
+
+\medskip
+\medskip
+\noindent\textbf{Shortest distances in subsets $S$:}
+We iterate over all cluster subsets $S\subseteq C$, which gives $2^n$ subsets. For each $S$ we construct
+\[
+E_S \;=\; E_{\mathrm{ext}} \ \cup\ \bigcup_{i\in S} E_i
+\]
+which can be done by scanning all edges, hence $O(|E|)$ per subset and $O(2^n|E|)$ total.
+
+Then for each subset $S$ we run Dijkstra from every vertex on $(V,E_S)$.
+One Dijkstra run costs
+\[
+O\big((|E|+|V|)\log |V|\big)
+\]
+so per subset this is $O\big(|V|(|E|+|V|)\log |V|\big)$, and overall
+\[
+O\!\left(2^n \cdot |V|\cdot (|E|+|V|)\log |V|\right)
+\]
+This dominates the preprocessing for $c_{\mathrm{int}}$ and is therefore the preprocessing complexity.
+
+\subsection*{2) Opt recurrence}
+
+The Opt table has states of the form $(S,u)$ where $S\subseteq C=\{1,\dots,n\}$ is the set of covered clusters and $u\in V$ is the endpoint.
+So there are at most $2^n\cdot |V|$ Opt entries.
+
+To compute a transition into $Opt(S\cup\{j\},w)$, the algorithm tries:
+\begin{itemize}
+    \item all possible previous endpoints $u$ that lie in already covered clusters ($f(u)\in S$), and
+    \item all possible entry vertices $v\in C_j$.
+\end{itemize}
+In the worst case, looping over $u$ is $O(|V|)$ and looping over $v\in C_j$ is $O(V)$, so one Opt update can cost up to $O(|V|^2)$ work.
+Since we do such updates across all subsets $S$ and all choices of $j$ and $w$, the total time is dominated by the exponential factor $2^n$.
+Hence a worst case bound for the Opt recurrence step is therefore
+\[
+O(n \cdot 2^n \cdot |V|^3)
+\]
+
+\medskip
+\noindent\textbf{Overall complexity:}
+The total running time is the sum of preprocessing and the recurrence which is
+\[
+O\!\left(2^n \cdot |V|\cdot (|E|+|V|)\log |V|\;+\;2^n\cdot |V|^3\right)
+\]
+
+
+
+\section*{Proof of correctness by induction}
+
+\subsection*{Base case ($|S|=1$)}
+If $|S|=1$ then $S=\{1\}$ for some cluster index $1$. Consider an endpoint $w\in C_1$.
+To satisfy $Cov(P)=\{1\}$, the path must traverse at least one internal edge inside $C_1$.
+Since the starting vertex is free, we may start at any $v\in C_1$ and then end at $w$ while covering $C_1$.
+By definition, the minimum cost of such a path is $c_{\mathrm{int}}(v,w)$, so the best possible value is
+\[
+\min_{v\in C_1} c_{\mathrm{int}}(v,w)
+\]
+which is exactly how the algorithm initializes $Opt(\{1\},w)$. Hence the base case is correct.
+
+\subsection*{Inductive hypothesis}
+Assume that for some $k\ge 1$, for every subset $S\subseteq C$ with $|S|=k$ and every vertex $u$ with $f(u)\in S$,
+the value $Opt(S,u)$ is the optimal minimum cost of a path that ends at $u$ and satisfies $Cov(P)=S$.
+
+\subsection*{Inductive step ($|S|=k+1$)}
+Let $S'\subseteq C$ with $|S'|=k+1$. We pick any $j\in S'$ and consider an endpoint $w\in C_j$.
+Let $S=S'\setminus\{j\}$, so $S'=S\cup\{j\}$ and $|S|=k$.
+
+We consider an optimal path $P$ for $(S',w)$. Now we look at the moment when $P$ starts the final part inside $C_j$ that guarantees that we traverse an internal edge of $C_j$ and eventually end at $w$. Let $v\in C_j$ be the first vertex of that part,
+and let $u$ be the vertex right before reaching $v$
+
+Now $P$ naturally splits into three consecutive parts:
+\begin{enumerate}
+    \item a prefix ending at $u$ that covers exactly $S$,
+    \item a segment from $u$ to $v$
+    \item a segment inside $C_j$ from $v$ to $w$ that traverses at least one internal edge.
+\end{enumerate}
+
+By the inductive hypothesis, the cheapest possible cost for part (1) is $Opt(S,u)$.
+Also note that part (2) of $P$ is simply an path from $u$ to $v$ in the graph $G_{\mathrm{S}}$.
+By definition, $ds(u,v)$ is the minimum cost among all such paths.
+Therefore, the particular segment in (2) used by $P$ cannot be cheaper than $ds(u,v)$ and in other words,
+its cost is at least $ds(u,v)$.
+
+The same reasoning applies to part (3): it is a path inside $C_j$ from $v$ to $w$ that traverses at least one internal edge,
+so by definition of $c_{\mathrm{int}}(v,w)$ discussed earlier, the cost of that segment is at least $c_{\mathrm{int}}(v,w)$.
+
+So the optimal path $P$ has cost
+\[
+Cost(P)=Opt(S,u)+ds(u,v)+c_{\mathrm{int}}(v,w)
+\]
+for some choice of $u\in V(S)$ and $v\in C_j$.
+But the recurrence tries all such pairs $(u,v)$ and takes the minimum, so it will in particular consider this optimal choice,
+and therefore it returns exactly the same minimum cost as $P$:
+\[
+Opt(S',w)
+=
+\min_{\substack{u\in V(S)\\ v\in C_j}}
+\Big(Opt(S,u)+ds(u,v)+c_{\mathrm{int}}(v,w)\Big)
+\]
+This is precisely the recurrence, so the inductive step holds.
+
+\medskip
+\noindent Since the base case and inductive step hold, by induction the Opt values are correct for all $S$.
+
+\section*{Final remarks}
+The algorithm in this report while correct, it has an overwhelming complexity and is practically unusable even for moderate sizes of $n$ and $|V|$. Therefore in light of this, it makes the most amount of sense to use a polynomially bound algorithm that approximates a solution over a correct exact one. The problem bares many resemblances to other NP-Complete problems such as Rural postman problem$^4$, Steiner trees$^5$ where both problems bare the resemblance that a subset of edges are required. Therefore a reduction into these problems, then using a black box solver with a certain approximation ration, where the black box solver returns for example a tree that contains one edge from each cluster could prove beneficial in approximating a solution.
+
+
+\section*{Sources}
+\begin{enumerate}
+    \item  \url{https://en.wikipedia.org/wiki/Hamiltonian_path}
+    \item \url{https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm}
+    \item \url{https://www.researchgate.net/publication/239385320_An_algorithm_for_the_Rural_Postman_Problem}
+    \item \url{https://en.wikipedia.org/wiki/Steiner_tree_problem}
+\end{enumerate}
+\end{document}

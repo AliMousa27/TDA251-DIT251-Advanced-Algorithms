@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{inconsolata}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{mathtools}
+\usepackage{soul}
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}%
+\DeclarePairedDelimiter\norm{\lVert}{\rVert}%
+\begin{document}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true,
+  frame=single,
+  breaklines=true
+}
+\title{assignment 2}
+
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge \textbf{Assignment 2}}\par
+  \vspace{2cm}
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Name:}   & Ali Mousa Baqer Al-Muslim \\
+    \textbf{Program:}& Computer science – algorithms, languages and logic, MSc  \\
+    \textbf{Email:}  & {\texttt{almuslim@chalmers.se}}
+  \end{tabular}
+  \vfill
+  {\large \today}
+\end{titlepage}
+\section*{Problem 3}
+Let $G_f$ be the residual graph of the graph $G=V,E$ that has flow $f$.
+The node set for $G_f$ is the same, however for each edge $e=(v,u) \in V$ with capacity $c_e$ and flow $f(e)$, in $G_f$ we will have residual capacity edges. That is each forward in the residual graph, it will have capacity $c_e - f(e)$ and there will be a backward edge with capacity $f(e)$.
+
+So in the residual graph, if there is an edge from some node $v$ to the source $s$ with $f(s,v) \ge 0$, then there will be a backward edge in the residual graph.
+
+Then for any vertex that has an edge that links back to the source, i.e $e=(v,s)$, we will have 2 possible scenarios at our hand
+
+\begin{itemize}
+    \item Either that there exists some path from $v$ to $t$
+    \item Or there does not exist a path from $v$ to $t$ and the flow will simply cycle back to $s$ in a residual cycle
+\item \textbf{Note:} These are the only two possible scenarios for the flow on an edge 
+entering the source. In the first scenario, the flow in the edge $e=(v,s)$ can be re-directed 
+along an $s$--$t$ path because there is a residual path from $v$ to $t$. 
+In the second scenario when there is no path from $v$ to $t$, then an edge entering $s$ cannot be part of an $s$--$t$ path, 
+so any remaining flow on edge $e=(v,s)$ must be recycled in the following cycle 
+$s \to \dots \to v \to s$
+
+\end{itemize}
+
+In the first case where there is an $s-t$ residual path that does pass through vertex $v$ which has a link back to the source, then we can augment along the $s-t$ path that passes through with $\epsilon=min(f(v,s),bottleneck)$ where $bottleneck$ is the minimum residual capacity edge in the path from $v$ to $t$. 
+This will strictly decrease the $f(v,s)$ or nullify it while adhereing to the capacity restraint all while increasing the intake that the sink will take in. Thereby we increased the maximum flow by augmenting the residual path and decreasing $f(v,s)$ while adhereing to the conservation and capacity rules.
+
+Otherwise, if there is no path from $v$ to the sink, then we have a residual cycle of $s->...->v->s$, and we augment this cycle by $\epsilon^\prime$ which we will define as the minimum residual capacity among the edges on this directed residual cycle. 
+
+\textbf{Affect on the flow after augmenting the cycle:} Augmenting the directed cycle by $\epsilon^\prime$ 
+decreases the flow on the edge $e=(v,s)$ by $\epsilon^\prime$ and adjusts the flow on all other edges of the cycle by $\epsilon^\prime$ as well. At every vertex on the cycle, both the total inflow 
+and the total outflow change by the same amount $\epsilon^\prime$, so flow conservation still holds. Since the cycle starts and ends at $s$, the net flow out of $s$ (and therefore the $s-t$ flow value) stays the same.
+
+Since the capacities are integers, epsilon will augment any $s-t$ that passes through $v$ with by at least 1. Therefore if we do this procedure until each $e=(v,s)$ has flow $f(v,s) = 0$ then the overall value of the new flow must be at least as large as the normal flow.
+
+From an intuition standpoint it makes sense. If we decrease the flow on an edge $(v,s)$ then by the conservation law, $v$ must output more into another edge that may either cycle back or end up in $t$ to net a greater overall flow
+
+\section*{Problem 4}
+\subsection*{4.1}
+
+\textbf{$\xrightarrow{}$ if $R$ holds, then every node that is not $s$ or $t$ has at least one incoming edge}
+
+Assume that $R$ holds. We let $v \in V$, $v \neq s$, then by $R$, we have must have this directed path:
+
+\[s = v_0 -> v_1 -> v_2->...-> v_k=v\]
+since $v \neq s$, $k$ must be at least 1. Furthermore, the last edge $e=(v_{k-1},v_k)$ is an incoming edge into the vertex $v_k$.
+
+Similarly, for any $v \neq t \textbf{, } v \in V$ we have the following directed path because $R$ holds
+
+\[v = u_0 -> u_1 -> ... -> u_l = t\]
+since $v \neq t$ the first edge between $v,u_1$ is an outgoing edge. So we just showed that if $R$ holds, then each vertex will have at least one outgoing, and 1 incoming edge
+
+\textbf{$\xleftarrow{}$ if every vertex has at least one outgoing and one incoming edge, then $R$ holds}
+
+First we need to show that there is only 1 such vertex $s$ and 1 $t$ in $G$, then we can procceed to show that there exists such paths mentioned in $R$
+
+\textbf{Uniqueness:} Given that $G$ is a directed graph, then $G$ must have a topological ordering. Let such an ordering be denoted by the function $P : V -> \{1,2 \dots , |V| \}$ 
+such that for every edge $(u,v)\in E$ we have $P(u) < P(v)$. let $s$ be a vertex with $P(s)$ being minimal. We cannot have some other vertex $u$ have a lesser ordering than $s$ because that would contradict minimality. 
+Hence there is exactly one such vertex $s$. A similar argument can be made for $t$ but replace minimalty with maximality. So both $t$ and $s$ are unique
+
+
+\textbf{Every node is reachable from $s$.}
+Take any $v \in V$. If $v = s$, we are done. The second case is $v \neq s$.
+For that, we can build a sequence by repeatedly following incoming edges:
+\[
+  v_0 := v, \quad \text{and for } i \ge 0,\ \text{if } v_i \neq s,\ \text{we add an edge to } v_{i+1}
+  \text{ with } (v_{i+1}, v_i) \in E.
+\]
+This is always possible because every node different from $s$ has at least one incoming edge.
+
+For each edge $e=(v_{i+1}, v_i)$ we have $P(v_{i+1}) < P(v_i)$, so the sequence of $P$-values in the ordering is:
+\[
+  P(v_0) > P(v_1) > P(v_2) > \dots > P(v)
+\]
+is strictly decreasing. Since $V$ is finite, this process cannot continue forever; it must stop at some vertex $v_k$ with no incoming edges. The only such vertex is $s$, so $v_k = s$.
+
+Reversing the edges, we obtain a directed path
+\[
+  s = v_k \to v_{k-1} \to \dots \to v_1 \to v_0 = v.
+\]
+Thus every node $v$ is reachable from $s$.
+
+An Identical argument can be made for $t$ but instead of constructing the path backwards, we construct it forwards because every vertex has one outgoing edge until the path ends and reaches $t$
+
+Therefore, we showed the following
+
+\[
+R \iff Deg^-(v) \geq 1 \text{ }\forall v \neq s \wedge Deg^+(v) \geq 1 \text{ }\forall v \neq t
+\]
+
+
+\newpage
+
+\subsection*{4.2}
+
+\textbf{Variables}
+\begin{enumerate}
+    \item $V(B)$ is the set of vertices of $B$
+    \item $e_B$ is some edge e in graph $B$
+    \item $E^\prime$ is a set of edges that maps the edges of $B$ back to our original DAG (these are the edges we also want to keep)
+\end{enumerate}
+
+\begin{algorithm}
+\caption{Algorithm}
+\begin{algorithmic}[1]
+\State compute $B$ from $G$, the bipartite graph as described in the problem and set all edge capacities to 1
+\State add a super source node to $B$ call it $s^*$ and add edges $e=(s^*,u_0)$, $u_0 \in V_0$ with $c_e = 1$
+\State add a super sink node to $B$ call it $t^*$ and add edges $e=(v_1,t^*)$, $v_1 \in V_1$ with $c_e = 1$
+\State run Ford Fulkerson algorithm to compute the maximum flow on $B$
+\State get $M^*$ which is the maximum matching set of edges where $e \in M^*$ if $f(e)=1$
+\State Let $C$ be the min edge cover that initially equals $M^*$
+\State for each  $(u,v)$ incident to some edge $e \in M^*$, mark both $u$ and $v$ as covered
+\For{each un-covered vertex $v \in V(B)$} 
+        \State pick any edge $e_B$ of $B$ incident to $v$ \Comment{there must be an edge because $B$ has no isolated vertices}
+        \State add $e_B$ to $C$ and mark both end points as covered
+\EndFor
+
+\State Let $E'$ be a set of edges that translate the edges from the bipartite graph to G by $\{(u,v)\in E \textbf{  }| \textbf{  }(u_0,v_1)\in C\}$ \Comment{edges to keep in $G$}\State \textbf{return} $E \setminus E^\prime$
+\end{algorithmic}
+\end{algorithm}
+
+The idea is that after we compute the max matching $M*$ set of edges, we then greedily extend the set of needed edges to form an edge cover such that every vertex has one incoming (doesnt apply to $s$) and outgoing edge (doesnt apply to $t$) to preserve the property $R$
+
+
+
+\subsubsection*{Proof of equivalence}
+The proof will be split into 3 parts. Setup, feasibility and finally optimality and how it relates to maximum matching 
+
+\textbf{Setup}
+Let $G = (V,E)$ be a DAG that satisfies R. We built the bipartite graph $B$ with the following properties 
+\begin{itemize}
+    \item Left part $V_0 = \{u_0 \in V \text{ if } u_0 \neq t\}$
+    \item Right part $V_1 = \{v_1 \in V \text{ if } v_1 \neq s\}$
+    \item for each $e=(u,v)$ add an edge $e_B = (u_0,v_1)$ to $B$
+\end{itemize}
+
+Let $E^\prime \subseteq E$ be the edges to keep. Our goal is to delete the maximum amount of edges from $G$ while still preserving $R$. This is essentially the same as minimizing the set of edges to keep $|E^\prime|$ while still satisfying $R$
+
+From 4.1, the property R can mathematically be written as
+
+
+\[
+\text{DAG satisfies R } \iff Deg^-(v) \geq 1 \text{ }\forall v \neq s \wedge Deg^+(v) \geq 1 \text{ }\forall v \neq t \tag{1}
+\]
+So here, a feasible $|E^\prime|$ must satisfy (1)
+
+\textbf{Feasibility}
+Let $C(E^\prime)$ denote an edge cover on the graph $B$. 
+$E^\prime$ satisfies (1) iff $C(E^\prime)$ is an edge cover for $B$
+
+$\xrightarrow{}$ If $E^\prime$ satisfies R, then we will have that for each $u \neq t$ we will have some edge $e=(u,v) \in E^\prime$ and therefore in the edge cover on $B$, we must have that $(u_0,v_1) \in C(|E^\prime|)$. Similarly, for every $v \neq s$ we will have some edge in $B$ that is $(u_0,v_1) \in C(E^\prime$ and so we have that every vertex is in fact covered in B. 
+
+$\xleftarrow{}$ If every $u_0$ and very $v_1$ is incident to some edge in $C(E^\prime)$ then each $u_0 \neq t$ keeps at least outgoing edge and each $v_1$ keeps at least one incoming edge which is exactly what (1) states
+
+So we can easily see that finding the minimum edge cover in B minimizes $|E^\prime|$
+
+\textbf{Optimality}
+Let $V(B)$ denote the set of vertices in B and $M^*$ is the maximum matching set of edges on B. Gallai theorem$^1$, we have the following identity
+\[
+\text{min edge cover $|E^\prime|$ in B} = V(B) - M^*
+\]
+We know that $V(B) = 2*|V| - 2$ (-2 since we don't copy s and t) so
+\[
+\text{min edge cover $|E^\prime|$ in B} =  (2*|V| - 2) - M^*
+\]
+
+So the maximum deletions of edges in $E$ that still preserves (1) is exactly $|E| - |E^\prime| = |E| - ((2*|V| - 2) - M^*) = |E| - 2*|V| + 2 + M^*$
+which is exactly what our algorithm does. Basically gets the set of all necessary edges as a set cover, minimizes it by using the maximum matching set and greedily extending it then finally get the edges that we can delete while still preserving (1)
+
+
+
+
+\subsection*{4.3}
+
+All operations in the algorithm are pretty simple so, we go through the running time line by line and identify the dominant factor
+
+Computing B takes $O(m+n)$ iterations since we are just copying vertices and adding edges to $B$
+
+Adding super sink and super source nodes is bounded by double the number of vertices since we copy them so $O(n)$
+
+We know that computing the maximum matching set algorithm takes $O(mn)$ as showing in the proof in the course book, chapter 7.5, page 370 to be exact. This is the same case for the algorithm since only the number of vertices doubles but that is a constant so the complexity remains $O(mn)$. $^2$
+
+Greedily extending the edge cover is $O(n+m)$ since the worst case we iterate over all vertices and to access an arbitrary edge to add, we examine each entry at most twice, and the total number of adjacency entries is $\sum_v deg(v) = 2 * |E_B| = O(m)$ so overall it is $O(n+m)$
+
+translating the edges from $C$ back to G and taking the set difference between $E$ and $E^\prime$ all take at most $O(m)$ steps.
+
+So we can easily see that the dominating factor is  $O(mn)$ for the algorithm
+
+
+\textbf{Sources}
+\newline
+1. Edge cover; Gallai's identity: https://mathworld.wolfram.com/MinimumEdgeCover.html \newline
+2. Jon Kleinberg, Eva Tardos: Algorithm Design. Pearson/Addison-Wesley 2006
+\end{document}
